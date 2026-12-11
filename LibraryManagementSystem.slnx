@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Library.Core/Library.Core.fsproj" />
+  <Project Path="Library.Tests/Library.Tests.fsproj" />
+  <Project Path="Library.WinForms/Library.WinForms.fsproj" />
+</Solution>
