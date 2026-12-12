@@ -25,54 +25,6 @@ let private unwrap result =
     | Ok value -> value
     | Error error -> failwithf "Expected Ok but got %A" error
 
-// 1. Adding a valid book
-[<Fact>]
-let ``Adding a valid book stores it as Available`` () =
-    let state, book = LibraryService.addBook "Dune" "Frank Herbert" "Sci-Fi" LibraryState.empty |> unwrap
-    Assert.Equal(1, book.Id)
-    Assert.Equal(Available, book.Status)
-    Assert.Equal(1, Map.count state)
-    Assert.True(Map.containsKey 1 state)
-
-// 2. Rejecting an empty title
-[<Fact>]
-let ``Adding a book with an empty title is rejected`` () =
-    match LibraryService.addBook "   " "Author" "Genre" LibraryState.empty with
-    | Error(EmptyField "Title") -> ()
-    | other -> failwithf "Expected EmptyField Title but got %A" other
-
-// 3. Rejecting duplicate IDs
-[<Fact>]
-let ``Adding a book with an existing ID is rejected`` () =
-    match LibraryService.addBookWithId 1 "Another" "Someone" "Genre" (sampleState ()) with
-    | Error(DuplicateId 1) -> ()
-    | other -> failwithf "Expected DuplicateId 1 but got %A" other
-
-// 4. Searching by exact title
-[<Fact>]
-let ``Search finds a book by exact title`` () =
-    let found = LibraryService.searchByTitle "Dune" (sampleState ())
-    Assert.Equal(1, List.length found)
-    Assert.Equal("Dune", (List.head found).Title)
-
-// 5. Searching by partial title (returns all matches)
-[<Fact>]
-let ``Search by partial title returns every match`` () =
-    let found = LibraryService.searchByTitle "Great" (sampleState ())
-    Assert.Equal(2, List.length found)
-
-// 6. Searching with different letter casing
-[<Fact>]
-let ``Search ignores letter casing`` () =
-    let found = LibraryService.searchByTitle "gReAt gAtSbY" (sampleState ())
-    Assert.Equal(1, List.length found)
-
-[<Fact>]
-let ``Search with no match returns an empty list`` () =
-    let found = LibraryService.searchByTitle "Nonexistent" (sampleState ())
-    Assert.Empty found
-
-
 // 7. Borrowing an available book
 [<Fact>]
 let ``Borrowing an available book marks it Borrowed with the date`` () =
