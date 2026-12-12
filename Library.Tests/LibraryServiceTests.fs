@@ -73,7 +73,6 @@ let ``Search with no match returns an empty list`` () =
     Assert.Empty found
 
 
-// Continuing with more tests for borrowing, returning, and other operations would follow a similar pattern, ensuring that the LibraryService behaves as expected under various scenarios. With Malak Hany 
 // 7. Borrowing an available book
 [<Fact>]
 let ``Borrowing an available book marks it Borrowed with the date`` () =
