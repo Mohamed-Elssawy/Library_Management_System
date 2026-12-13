@@ -37,3 +37,35 @@ module LibraryService =
         elif isBlank author then Error(EmptyField "Author")
         elif isBlank genre then Error(EmptyField "Genre")
         else Ok()
+
+    /// add a book with explicit ID with validation
+    let addBookWithId
+        (id: int)
+        (title: string)
+        (author: string)
+        (genre: string)
+        (state: LibraryState)
+        : Result<LibraryState * Book, LibraryError> =
+        match validateFields title author genre with
+        | Error error -> Error error
+        | Ok() ->
+            if Map.containsKey id state then
+                Error(DuplicateId id)
+            else
+                let book =
+                    { Id = id
+                      Title = title.Trim()
+                      Author = author.Trim()
+                      Genre = genre.Trim()
+                      Status = Available }
+
+                Ok(Map.add id book state, book)
+
+    /// add a book with generating a unique id automaticaly
+    let addBook
+        (title: string)
+        (author: string)
+        (genre: string)
+        (state: LibraryState)
+        : Result<LibraryState * Book, LibraryError> =
+        addBookWithId (generateNextId state) title author genre state
