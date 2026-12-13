@@ -4,6 +4,7 @@ open System
 open Library.Core.Domain
 open Library.Core.Models
 
+/// every error possible
 type LibraryError =
     | EmptyField of fieldName: string
     | DuplicateId of int
@@ -13,6 +14,7 @@ type LibraryError =
 
 module LibraryService =
 
+    /// a readable message for each error
     let describeError (error: LibraryError) : string =
         match error with 
         | EmptyField fieldname -> sprintf "%s is required and cannot be empty." fieldname
@@ -23,3 +25,15 @@ module LibraryService =
 
     let private isBlank (text: string) = String.IsNullOrWhiteSpace text
     
+    /// next free ID = highest existing ID + 1
+    let generateNextId (state: LibraryState) : int =
+        if Map.isEmpty state then
+            1
+        else
+            (state |> Map.toSeq |> Seq.map fst |> Seq.max) + 1
+
+    let private validateFields (title: string) (author: string) (genre: string) : Result<unit, LibraryError> =
+        if isBlank title then Error(EmptyField "Title")
+        elif isBlank author then Error(EmptyField "Author")
+        elif isBlank genre then Error(EmptyField "Genre")
+        else Ok()
