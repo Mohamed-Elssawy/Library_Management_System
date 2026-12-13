@@ -5,10 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="Services\LibraryService.fs" />
     <Compile Include="Domain/BookStatus.fs" />
     <Compile Include="Domain/Book.fs" />
     <Compile Include="Models/LibraryState.fs" />
-    <Compile Include="Services/LibraryService.fs" />
   </ItemGroup>
 
 </Project>
