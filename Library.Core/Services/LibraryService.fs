@@ -100,3 +100,25 @@ module LibraryService =
             | Borrowed _ ->
                 let updated = { book with Status = Available }
                 Ok(Map.add id updated state, updated)
+
+let getAllBooks (state: LibraryState) : Book list =
+        state |> Map.toList |> List.map snd
+
+    let getAvailableBooks (state: LibraryState) : Book list =
+        getAllBooks state
+        |> List.filter (fun book ->
+            match book.Status with
+            | Available -> true
+            | Borrowed _ -> false)
+
+    let getBorrowedBooks (state: LibraryState) : Book list =
+        getAllBooks state
+        |> List.filter (fun book ->
+            match book.Status with
+            | Borrowed _ -> true
+            | Available -> false)
+    // ---------- Dashboard counters ----------
+
+    let countAll (state: LibraryState) : int = Map.count state
+    let countAvailable (state: LibraryState) : int = getAvailableBooks state |> List.length
+    let countBorrowed (state: LibraryState) : int = getBorrowedBooks state |> List.length
