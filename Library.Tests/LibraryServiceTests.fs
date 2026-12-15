@@ -72,6 +72,59 @@ let ``Search with no match returns an empty list`` () =
     let found = LibraryService.searchByTitle "Nonexistent" (sampleState ())
     Assert.Empty found
 
-    /
 
 // Continuing with more tests for borrowing, returning, and other operations would follow a similar pattern, ensuring that the LibraryService behaves as expected under various scenarios. With Malak Hany 
+// 7. Borrowing an available book
+[<Fact>]
+let ``Borrowing an available book marks it Borrowed with the date`` () =
+    let state, book = LibraryService.borrowBookAt fixedDate 1 (sampleState ()) |> unwrap
+    Assert.Equal(Borrowed fixedDate, book.Status)
+    Assert.Equal(Borrowed fixedDate, (Map.find 1 state).Status)
+
+// 8. Rejecting borrowing an already borrowed book
+[<Fact>]
+let ``Borrowing an already borrowed book is rejected`` () =
+    let state, _ = LibraryService.borrowBookAt fixedDate 1 (sampleState ()) |> unwrap
+
+    match LibraryService.borrowBookAt fixedDate 1 state with
+    | Error(AlreadyBorrowed 1) -> ()
+    | other -> failwithf "Expected AlreadyBorrowed 1 but got %A" other
+
+// 9. Returning a borrowed book
+[<Fact>]
+let ``Returning a borrowed book makes it Available`` () =
+    let borrowed, _ = LibraryService.borrowBookAt fixedDate 2 (sampleState ()) |> unwrap
+    let state, book = LibraryService.returnBook 2 borrowed |> unwrap
+    Assert.Equal(Available, book.Status)
+    Assert.Equal(Available, (Map.find 2 state).Status)
+
+// 10. Rejecting returning an available book
+[<Fact>]
+let ``Returning an available book is rejected`` () =
+    match LibraryService.returnBook 1 (sampleState ()) with
+    | Error(AlreadyAvailable 1) -> ()
+    | other -> failwithf "Expected AlreadyAvailable 1 but got %A" other
+
+// 11. Handling a non-existing book ID
+[<Fact>]
+let ``Borrowing or returning a missing book reports BookNotFound`` () =
+    let state = sampleState ()
+
+    match LibraryService.borrowBookAt fixedDate 99 state with
+    | Error(BookNotFound 99) -> ()
+    | other -> failwithf "Expected BookNotFound 99 but got %A" other
+
+    match LibraryService.returnBook 99 state with
+    | Error(BookNotFound 99) -> ()
+    | other -> failwithf "Expected BookNotFound 99 but got %A" other
+
+// 12. Filtering available and borrowed books
+[<Fact>]
+let ``Available and borrowed filters return the correct books`` () =
+    let state, _ = LibraryService.borrowBookAt fixedDate 2 (sampleState ()) |> unwrap
+
+
+    Assert.Equal(2, List.length available)
+    Assert.Equal(1, List.length borrowed)
+    Assert.Equal(2, (List.head borrowed).Id)
+    Assert.Equal(3, List.length (LibraryService.getAllBooks state))

@@ -70,6 +70,21 @@ module LibraryService =
         : Result<LibraryState * Book, LibraryError> =
         addBookWithId (generateNextId state) title author genre state
 
+        let countAll (state: LibraryState) : int = Map.count state
+    let countAvailable (state: LibraryState) : int = getAvailableBooks state |> List.length
+    let countBorrowed (state: LibraryState) : int = getBorrowedBooks state |> List.length
+    // ---------- B. Search ----------
+
+    /// Case-insensitive partial title search. Returns every match,
+    /// or an empty list when nothing matches.
+    let searchByTitle (query: string) (state: LibraryState) : Book list =
+        let trimmed = (if isNull query then "" else query).Trim()
+
+        state
+        |> Map.toList
+        |> List.map snd
+        |> List.filter (fun book -> book.Title.Contains(trimmed, StringComparison.OrdinalIgnoreCase))
+
 /// Borrows a book, stamping it with the supplied date.
     /// The date is a parameter so tests are deterministic.
     let borrowBookAt
@@ -119,6 +134,4 @@ let getAllBooks (state: LibraryState) : Book list =
             | Available -> false)
     // ---------- Dashboard counters ----------
 
-    let countAll (state: LibraryState) : int = Map.count state
-    let countAvailable (state: LibraryState) : int = getAvailableBooks state |> List.length
-    let countBorrowed (state: LibraryState) : int = getBorrowedBooks state |> List.length
+
