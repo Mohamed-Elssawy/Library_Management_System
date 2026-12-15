@@ -1,4 +1,4 @@
-namespace Library.Core.Services
+﻿namespace Library.Core.Services
 
 open System
 open Library.Core.Domain
@@ -70,9 +70,6 @@ module LibraryService =
         : Result<LibraryState * Book, LibraryError> =
         addBookWithId (generateNextId state) title author genre state
 
-        let countAll (state: LibraryState) : int = Map.count state
-    let countAvailable (state: LibraryState) : int = getAvailableBooks state |> List.length
-    let countBorrowed (state: LibraryState) : int = getBorrowedBooks state |> List.length
     // ---------- B. Search ----------
 
     /// Case-insensitive partial title search. Returns every match,
@@ -85,7 +82,7 @@ module LibraryService =
         |> List.map snd
         |> List.filter (fun book -> book.Title.Contains(trimmed, StringComparison.OrdinalIgnoreCase))
 
-/// Borrows a book, stamping it with the supplied date.
+    /// Borrows a book, stamping it with the supplied date.
     /// The date is a parameter so tests are deterministic.
     let borrowBookAt
         (borrowDate: DateTimeOffset)
@@ -116,7 +113,7 @@ module LibraryService =
                 let updated = { book with Status = Available }
                 Ok(Map.add id updated state, updated)
 
-let getAllBooks (state: LibraryState) : Book list =
+    let getAllBooks (state: LibraryState) : Book list =
         state |> Map.toList |> List.map snd
 
     let getAvailableBooks (state: LibraryState) : Book list =
@@ -134,4 +131,7 @@ let getAllBooks (state: LibraryState) : Book list =
             | Available -> false)
     // ---------- Dashboard counters ----------
 
+    let countAll (state: LibraryState) : int = Map.count state
+    let countAvailable (state: LibraryState) : int = getAvailableBooks state |> List.length
+    let countBorrowed (state: LibraryState) : int = getBorrowedBooks state |> List.length
 

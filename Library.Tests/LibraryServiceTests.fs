@@ -1,4 +1,4 @@
-module Library.Tests.LibraryServiceTests
+﻿module Library.Tests.LibraryServiceTests
 
 open System
 open Xunit
@@ -122,6 +122,8 @@ let ``Borrowing or returning a missing book reports BookNotFound`` () =
 [<Fact>]
 let ``Available and borrowed filters return the correct books`` () =
     let state, _ = LibraryService.borrowBookAt fixedDate 2 (sampleState ()) |> unwrap
+    let available = LibraryService.getAvailableBooks state
+    let borrowed = LibraryService.getBorrowedBooks state
 
 
     Assert.Equal(2, List.length available)
