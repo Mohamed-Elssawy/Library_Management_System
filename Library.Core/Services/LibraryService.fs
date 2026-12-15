@@ -1,6 +1,74 @@
+namespace Library.Core.Services
 
+open System
+open Library.Core.Domain
+open Library.Core.Models
 
-module LibraryService
+/// every error possible
+type LibraryError =
+    | EmptyField of fieldName: string
+    | DuplicateId of int
+    | BookNotFound of int
+    | AlreadyBorrowed of int
+    | AlreadyAvailable of int
+
+module LibraryService =
+
+    /// a readable message for each error
+    let describeError (error: LibraryError) : string =
+        match error with 
+        | EmptyField fieldname -> sprintf "%s is required and cannot be empty." fieldname
+        | DuplicateId id -> sprintf "A book with ID %d already exists." id
+        | BookNotFound id -> sprintf "No book with ID %d was found." id
+        | AlreadyBorrowed id -> sprintf "Book %d is already borrowed." id
+        | AlreadyAvailable id -> sprintf "Book %d is already available, so it cannot be returned." id
+
+    let private isBlank (text: string) = String.IsNullOrWhiteSpace text
+    
+    /// next free ID = highest existing ID + 1
+    let generateNextId (state: LibraryState) : int =
+        if Map.isEmpty state then
+            1
+        else
+            (state |> Map.toSeq |> Seq.map fst |> Seq.max) + 1
+
+    let private validateFields (title: string) (author: string) (genre: string) : Result<unit, LibraryError> =
+        if isBlank title then Error(EmptyField "Title")
+        elif isBlank author then Error(EmptyField "Author")
+        elif isBlank genre then Error(EmptyField "Genre")
+        else Ok()
+
+    /// add a book with explicit ID with validation
+    let addBookWithId
+        (id: int)
+        (title: string)
+        (author: string)
+        (genre: string)
+        (state: LibraryState)
+        : Result<LibraryState * Book, LibraryError> =
+        match validateFields title author genre with
+        | Error error -> Error error
+        | Ok() ->
+            if Map.containsKey id state then
+                Error(DuplicateId id)
+            else
+                let book =
+                    { Id = id
+                      Title = title.Trim()
+                      Author = author.Trim()
+                      Genre = genre.Trim()
+                      Status = Available }
+
+                Ok(Map.add id book state, book)
+
+    /// add a book with generating a unique id automaticaly
+    let addBook
+        (title: string)
+        (author: string)
+        (genre: string)
+        (state: LibraryState)
+        : Result<LibraryState * Book, LibraryError> =
+        addBookWithId (generateNextId state) title author genre state
 
 /// Borrows a book, stamping it with the supplied date.
     /// The date is a parameter so tests are deterministic.
