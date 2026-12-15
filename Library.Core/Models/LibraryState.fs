@@ -40,4 +40,3 @@ module LibraryState =
             1
         else
             (state |> Map.toSeq |> Seq.map fst |> Seq.max) + 1
-
