@@ -17,3 +17,7 @@ module LibraryService
             | Available ->
                 let updated = { book with Status = Borrowed borrowDate }
                 Ok(Map.add id updated state, updated)
+
+                   /// Borrows a book using the current time (DateTimeOffset.Now).
+    let borrowBook (id: int) (state: LibraryState) : Result<LibraryState * Book, LibraryError> =
+        borrowBookAt DateTimeOffset.Now id state
